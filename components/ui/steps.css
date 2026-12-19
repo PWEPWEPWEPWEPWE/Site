@@ -1,20 +1,20 @@
 :root {
-  --may-bg-grouped: #050507;
-  --may-bg-elevated: #0e0e14;
-  --may-bg-nested: #14141d;
-  --may-bg-base: #050507;
-  --may-label: #f5f5f7;
-  --may-label-secondary: rgba(235, 235, 245, 0.62);
-  --may-label-tertiary: rgba(235, 235, 245, 0.36);
-  --may-label-quaternary: rgba(235, 235, 245, 0.2);
-  --may-fill-primary: rgba(255, 255, 255, 0.14);
-  --may-fill-secondary: rgba(255, 255, 255, 0.11);
-  --may-fill-tertiary: rgba(255, 255, 255, 0.08);
-  --may-fill-quaternary: rgba(255, 255, 255, 0.05);
-  --may-separator: rgba(255, 255, 255, 0.12);
-  --may-separator-opaque: #2c2c36;
-  --may-blue: #a855f7;
-  --may-red: #ff3b30;
+  --may-bg-grouped: #06040a;
+  --may-bg-elevated: #100b1a;
+  --may-bg-nested: #161024;
+  --may-bg-base: #06040a;
+  --may-label: #f5f3ff;
+  --may-label-secondary: rgba(233, 224, 255, 0.68);
+  --may-label-tertiary: rgba(233, 224, 255, 0.4);
+  --may-label-quaternary: rgba(233, 224, 255, 0.22);
+  --may-fill-primary: rgba(168, 85, 247, 0.22);
+  --may-fill-secondary: rgba(168, 85, 247, 0.16);
+  --may-fill-tertiary: rgba(168, 85, 247, 0.1);
+  --may-fill-quaternary: rgba(168, 85, 247, 0.06);
+  --may-separator: rgba(168, 85, 247, 0.22);
+  --may-separator-opaque: #2f2347;
+  --may-blue: #9333ea;
+  --may-red: #c026d3;
   --may-on-color: #ffffff;
   --may-color-bg: var(--may-bg-grouped);
   --may-color-surface: var(--may-bg-elevated);
@@ -200,23 +200,23 @@
 }
 
 .may-steps__step[data-status="complete"] .may-steps__marker {
-  background: var(--may-color-primary);
+  background: #7e22ce;
   color: var(--may-color-on-primary);
-  box-shadow: 0 0 18px rgba(168, 85, 247, 0.3);
+  box-shadow: 0 0 18px rgba(126, 34, 206, 0.4);
 }
 
 .may-steps__step[data-status="current"] .may-steps__marker {
-  background: var(--may-color-tint);
+  background: #a855f7;
   color: var(--may-color-on-primary);
   box-shadow: 0 0 0 6px rgba(168, 85, 247, 0.22);
 }
 
 .may-steps__step[data-status="error"] .may-steps__marker {
-  background: var(--may-color-danger);
+  background: linear-gradient(135deg, #9333ea, #d946ef);
   color: var(--may-color-on-destructive);
   box-shadow:
-    0 0 0 6px rgba(255, 59, 48, 0.22),
-    0 0 24px rgba(255, 59, 48, 0.45);
+    0 0 0 6px rgba(217, 70, 239, 0.22),
+    0 0 26px rgba(168, 85, 247, 0.55);
 }
 
 .may-steps__text {
@@ -236,7 +236,7 @@
 }
 
 .may-steps__step[data-status="error"] .may-steps__title {
-  color: #ff6961;
+  color: #e879f9;
 }
 
 .may-steps__step[data-status="upcoming"] .may-steps__title {
@@ -251,7 +251,7 @@
 }
 
 .may-steps__step[data-status="error"] .may-steps__description {
-  color: rgba(255, 105, 97, 0.85);
+  color: rgba(232, 121, 249, 0.85);
 }
 
 .may-steps__connector {
@@ -279,16 +279,17 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--may-color-tint);
   transition: transform var(--may-duration-settle) var(--may-ease-out);
 }
 
 .may-steps[data-orientation="vertical"] .may-steps__connector::after {
+  background: linear-gradient(180deg, #7e22ce, #a855f7);
   transform-origin: top;
   transform: scaleY(0);
 }
 
 .may-steps[data-orientation="horizontal"] .may-steps__connector::after {
+  background: linear-gradient(90deg, #7e22ce, #a855f7);
   transform-origin: left;
   transform: scaleX(0);
 }

@@ -1,21 +1,21 @@
 :root {
   --may-bg-grouped: #06040a;
-  --may-bg-elevated: #100b1a;
-  --may-bg-nested: #161024;
+  --may-bg-elevated: #0e0916;
+  --may-bg-nested: #150e21;
   --may-bg-base: #06040a;
-  --may-label: #f5f3ff;
-  --may-label-secondary: rgba(233, 224, 255, 0.68);
-  --may-label-tertiary: rgba(233, 224, 255, 0.4);
-  --may-label-quaternary: rgba(233, 224, 255, 0.22);
-  --may-fill-primary: rgba(168, 85, 247, 0.22);
-  --may-fill-secondary: rgba(168, 85, 247, 0.16);
-  --may-fill-tertiary: rgba(168, 85, 247, 0.1);
-  --may-fill-quaternary: rgba(168, 85, 247, 0.06);
-  --may-separator: rgba(168, 85, 247, 0.22);
-  --may-separator-opaque: #2f2347;
-  --may-blue: #9333ea;
-  --may-red: #c026d3;
-  --may-on-color: #ffffff;
+  --may-label: #faf5ff;
+  --may-label-secondary: rgba(243, 232, 255, 0.7);
+  --may-label-tertiary: rgba(243, 232, 255, 0.42);
+  --may-label-quaternary: rgba(243, 232, 255, 0.24);
+  --may-fill-primary: rgba(192, 132, 252, 0.24);
+  --may-fill-secondary: rgba(192, 132, 252, 0.18);
+  --may-fill-tertiary: rgba(192, 132, 252, 0.12);
+  --may-fill-quaternary: rgba(192, 132, 252, 0.06);
+  --may-separator: rgba(192, 132, 252, 0.24);
+  --may-separator-opaque: #36254a;
+  --may-blue: #c084fc;
+  --may-red: #ff3b30;
+  --may-on-color: #12071d;
   --may-color-bg: var(--may-bg-grouped);
   --may-color-surface: var(--may-bg-elevated);
   --may-color-text: var(--may-label);
@@ -28,7 +28,7 @@
   --may-color-on-primary: var(--may-on-color);
   --may-color-danger: var(--may-red);
   --may-color-destructive: var(--may-red);
-  --may-color-on-destructive: var(--may-on-color);
+  --may-color-on-destructive: #ffffff;
   --may-color-highlight: var(--may-fill-quaternary);
   --may-color-ring: var(--may-color-tint);
   --may-control-h: 2.75rem;
@@ -73,6 +73,20 @@
 @keyframes may-step-check {
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes may-step-error-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 6px rgba(255, 59, 48, 0.26),
+      0 0 22px rgba(255, 59, 48, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 0 0 9px rgba(255, 59, 48, 0.12),
+      0 0 32px rgba(255, 59, 48, 0.72);
   }
 }
 
@@ -200,23 +214,21 @@
 }
 
 .may-steps__step[data-status="complete"] .may-steps__marker {
-  background: #7e22ce;
+  background: #c084fc;
   color: var(--may-color-on-primary);
-  box-shadow: 0 0 18px rgba(126, 34, 206, 0.4);
+  box-shadow: 0 0 18px rgba(192, 132, 252, 0.32);
 }
 
 .may-steps__step[data-status="current"] .may-steps__marker {
-  background: #a855f7;
+  background: #c084fc;
   color: var(--may-color-on-primary);
-  box-shadow: 0 0 0 6px rgba(168, 85, 247, 0.22);
+  box-shadow: 0 0 0 6px rgba(192, 132, 252, 0.24);
 }
 
 .may-steps__step[data-status="error"] .may-steps__marker {
-  background: linear-gradient(135deg, #9333ea, #d946ef);
+  background: var(--may-color-danger);
   color: var(--may-color-on-destructive);
-  box-shadow:
-    0 0 0 6px rgba(217, 70, 239, 0.22),
-    0 0 26px rgba(168, 85, 247, 0.55);
+  animation: may-step-error-pulse 2.2s ease-in-out infinite;
 }
 
 .may-steps__text {
@@ -236,7 +248,7 @@
 }
 
 .may-steps__step[data-status="error"] .may-steps__title {
-  color: #e879f9;
+  color: #ff6961;
 }
 
 .may-steps__step[data-status="upcoming"] .may-steps__title {
@@ -251,7 +263,7 @@
 }
 
 .may-steps__step[data-status="error"] .may-steps__description {
-  color: rgba(232, 121, 249, 0.85);
+  color: rgba(255, 105, 97, 0.88);
 }
 
 .may-steps__connector {
@@ -279,17 +291,16 @@
   content: "";
   position: absolute;
   inset: 0;
+  background: #c084fc;
   transition: transform var(--may-duration-settle) var(--may-ease-out);
 }
 
 .may-steps[data-orientation="vertical"] .may-steps__connector::after {
-  background: linear-gradient(180deg, #7e22ce, #a855f7);
   transform-origin: top;
   transform: scaleY(0);
 }
 
 .may-steps[data-orientation="horizontal"] .may-steps__connector::after {
-  background: linear-gradient(90deg, #7e22ce, #a855f7);
   transform-origin: left;
   transform: scaleX(0);
 }
@@ -313,7 +324,7 @@
   z-index: 0;
   opacity: 0;
   pointer-events: none;
-  background: var(--may-color-tint);
+  background: #c084fc;
   transition:
     transform var(--may-duration-settle) var(--may-spring-bouncy),
     width var(--may-duration-settle) var(--may-spring-bouncy),

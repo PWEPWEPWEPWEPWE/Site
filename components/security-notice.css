@@ -1,0 +1,210 @@
+@keyframes ax-bg-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+@keyframes ax-card-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ax-line-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0);
+  }
+  to {
+    opacity: 0.85;
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+@keyframes ax-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ax-enter-scale {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ax-step-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-10px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ax-connector-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ax-swap-a {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ax-swap-b {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ax-bg-orb {
+  animation: ax-bg-breathe 8s ease-in-out infinite;
+}
+
+.ax-card-enter {
+  animation: ax-card-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ax-line-reveal {
+  transform-origin: center;
+  animation: ax-line-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+.ax-enter {
+  animation: ax-enter 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ax-enter-scale {
+  animation: ax-enter-scale 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ax-d1 {
+  animation-delay: 0.1s;
+}
+.ax-d2 {
+  animation-delay: 0.18s;
+}
+.ax-d3 {
+  animation-delay: 0.28s;
+}
+.ax-d4 {
+  animation-delay: 0.36s;
+}
+.ax-d5 {
+  animation-delay: 0.44s;
+}
+.ax-d6 {
+  animation-delay: 0.96s;
+}
+
+.ax-steps-animated .may-steps__step {
+  animation: ax-step-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ax-steps-animated .may-steps__step:nth-child(1) {
+  animation-delay: 0.5s;
+}
+.ax-steps-animated .may-steps__step:nth-child(2) {
+  animation-delay: 0.64s;
+}
+.ax-steps-animated .may-steps__step:nth-child(3) {
+  animation-delay: 0.78s;
+}
+.ax-steps-animated .may-steps__step:nth-child(4) {
+  animation-delay: 0.9s;
+}
+
+.ax-steps-animated
+  .may-steps[data-orientation="vertical"]
+  .may-steps__step[data-status="complete"]
+  .may-steps__connector::after {
+  transform: scaleY(0);
+  animation: ax-connector-grow 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ax-steps-animated
+  .may-steps[data-orientation="vertical"]
+  .may-steps__step[data-status="complete"]:nth-child(1)
+  .may-steps__connector::after {
+  animation-delay: 0.6s;
+}
+
+.ax-steps-animated
+  .may-steps[data-orientation="vertical"]
+  .may-steps__step[data-status="complete"]:nth-child(2)
+  .may-steps__connector::after {
+  animation-delay: 0.74s;
+}
+
+.ax-swap-a {
+  animation: ax-swap-a 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ax-swap-b {
+  animation: ax-swap-b 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ax-bg-orb,
+  .ax-card-enter,
+  .ax-line-reveal,
+  .ax-enter,
+  .ax-enter-scale,
+  .ax-steps-animated .may-steps__step,
+  .ax-steps-animated
+    .may-steps[data-orientation="vertical"]
+    .may-steps__step[data-status="complete"]
+    .may-steps__connector::after,
+  .ax-swap-a,
+  .ax-swap-b {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ax-steps-animated
+    .may-steps[data-orientation="vertical"]
+    .may-steps__step[data-status="complete"]
+    .may-steps__connector::after {
+    transform: scaleY(1) !important;
+  }
+}

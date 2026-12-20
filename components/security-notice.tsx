@@ -1,9 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Steps } from "@/components/ui/steps";
 
 type Lang = "tr" | "en";
+type Phase = "idle" | "out" | "in";
+type SwitchDirection = "to-en" | "to-tr";
 
 interface NoticeCopy {
   pageTitle: string;
@@ -83,17 +86,37 @@ const CONTENT: Record<Lang, NoticeCopy> = {
 
 export function SecurityNotice() {
   const [lang, setLang] = useState<Lang>("tr");
-  const [swapCount, setSwapCount] = useState(0);
+  const [displayLang, setDisplayLang] = useState<Lang>("tr");
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [direction, setDirection] = useState<SwitchDirection>("to-en");
+  const [hasSwitched, setHasSwitched] = useState(false);
+  const [cardPulse, setCardPulse] = useState(0);
+
+  const outTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearTimers = () => {
+    if (outTimerRef.current) {
+      clearTimeout(outTimerRef.current);
+      outTimerRef.current = null;
+    }
+    if (idleTimerRef.current) {
+      clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+  };
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem("aurax-lang");
       if (saved === "tr" || saved === "en") {
         setLang(saved);
+        setDisplayLang(saved);
       }
     } catch {
       // Depolama kısıtlıysa varsayılan dil (tr) kullanılır
     }
+    return () => clearTimers();
   }, []);
 
   useEffect(() => {
@@ -103,18 +126,51 @@ export function SecurityNotice() {
 
   const handleLangChange = (next: Lang) => {
     if (next === lang) return;
+    clearTimers();
     setLang(next);
-    setSwapCount((prev) => prev + 1);
+    setDirection(next === "en" ? "to-en" : "to-tr");
+    setPhase("out");
+    setCardPulse((prev) => prev + 1);
+
     try {
       window.localStorage.setItem("aurax-lang", next);
     } catch {
       // Yoksay
     }
+
+    outTimerRef.current = setTimeout(() => {
+      setDisplayLang(next);
+      setPhase("in");
+      setHasSwitched(true);
+
+      idleTimerRef.current = setTimeout(() => {
+        setPhase("idle");
+      }, 650);
+    }, 220);
   };
 
-  const t = CONTENT[lang];
-  const swapClass =
-    swapCount === 0 ? "" : swapCount % 2 === 1 ? "ax-swap-a" : "ax-swap-b";
+  const t = CONTENT[displayLang];
+
+  const motionVars = {
+    "--ax-exit-x": direction === "to-en" ? "-18px" : "18px",
+    "--ax-enter-x": direction === "to-en" ? "18px" : "-18px",
+  } as CSSProperties;
+
+  const langItemClass = (stagger: 1 | 2 | 3) =>
+    phase === "out"
+      ? `ax-lang-out ax-lang-stagger-${stagger}`
+      : phase === "in"
+        ? `ax-lang-in ax-lang-stagger-${stagger}`
+        : "";
+
+  const stepsWrapClass =
+    phase === "out"
+      ? "ax-lang-steps-out"
+      : phase === "in"
+        ? "ax-lang-steps-in"
+        : !hasSwitched
+          ? "ax-steps-animated"
+          : "";
 
   return (
     <main className="relative flex min-h-screen w-full items-center justify-center px-5 py-10">
@@ -133,7 +189,19 @@ export function SecurityNotice() {
       </div>
 
       {/* Tek Ekranlı Güvenlik Açığı Kartı */}
-      <section className="ax-card-enter relative z-10 w-full max-w-xl overflow-hidden rounded-3xl border border-[#c084fc]/30 bg-[#0b0712]/80 p-6 shadow-[0_0_90px_rgba(192,132,252,0.18)] backdrop-blur-2xl sm:p-8 md:p-10">
+      <section
+        style={motionVars}
+        className="ax-card-enter relative z-10 w-full max-w-xl overflow-hidden rounded-3xl border border-[#c084fc]/30 bg-[#0b0712]/80 p-6 shadow-[0_0_90px_rgba(192,132,252,0.18)] backdrop-blur-2xl sm:p-8 md:p-10"
+      >
+        {/* Dil değişiminde kenarlıkta kısa ışık geçişi */}
+        {cardPulse > 0 && (
+          <div
+            key={cardPulse}
+            aria-hidden="true"
+            className="ax-switch-flash pointer-events-none absolute inset-0 rounded-3xl"
+          />
+        )}
+
         {/* Üst #c084fc Işık Çizgisi */}
         <div className="ax-line-reveal pointer-events-none absolute top-0 left-1/2 h-px w-3/4 bg-gradient-to-r from-transparent via-[#c084fc] to-transparent" />
 
@@ -146,7 +214,7 @@ export function SecurityNotice() {
           >
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-[#c084fc] shadow-[0_0_16px_rgba(192,132,252,0.5)] transition-transform duration-300 ease-out ${
+              className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-[#c084fc] shadow-[0_0_16px_rgba(192,132,252,0.5)] transition-transform duration-[380ms] [transition-timing-function:cubic-bezier(0.34,1.35,0.64,1)] ${
                 lang === "en" ? "translate-x-full" : "translate-x-0"
               }`}
             />
@@ -154,7 +222,7 @@ export function SecurityNotice() {
               type="button"
               onClick={() => handleLangChange("tr")}
               aria-pressed={lang === "tr"}
-              className={`relative z-10 cursor-pointer rounded-full px-3.5 py-1 text-[11px] font-bold tracking-wider transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c084fc] ${
+              className={`relative z-10 cursor-pointer rounded-full px-3.5 py-1 text-[11px] font-bold tracking-wider transition-all duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c084fc] ${
                 lang === "tr"
                   ? "text-[#12071d]"
                   : "text-[#e9d5ff]/75 hover:text-white"
@@ -166,7 +234,7 @@ export function SecurityNotice() {
               type="button"
               onClick={() => handleLangChange("en")}
               aria-pressed={lang === "en"}
-              className={`relative z-10 cursor-pointer rounded-full px-3.5 py-1 text-[11px] font-bold tracking-wider transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c084fc] ${
+              className={`relative z-10 cursor-pointer rounded-full px-3.5 py-1 text-[11px] font-bold tracking-wider transition-all duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c084fc] ${
                 lang === "en"
                   ? "text-[#12071d]"
                   : "text-[#e9d5ff]/75 hover:text-white"
@@ -187,28 +255,44 @@ export function SecurityNotice() {
         </div>
 
         {/* Üst Başlık ve Rozet */}
-        <div className={`mb-8 text-center ${swapClass}`}>
+        <div className="mb-8 text-center">
           <div className="ax-enter ax-d3 mb-4 inline-flex items-center gap-2 rounded-full border border-[#c084fc]/40 bg-[#c084fc]/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e9d5ff]">
             <span className="h-2 w-2 rounded-full bg-[#c084fc] animate-pulse shadow-[0_0_12px_rgba(192,132,252,0.95)]" />
-            {t.badge}
+            <span
+              key={`badge-${displayLang}`}
+              className={`inline-block ${langItemClass(1)}`}
+            >
+              {t.badge}
+            </span>
           </div>
-          <h1 className="ax-enter ax-d4 mb-3 bg-gradient-to-r from-white via-[#f3e8ff] to-[#c084fc] bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl">
-            {t.title}
-          </h1>
-          <p className="ax-enter ax-d4 mx-auto max-w-md text-sm leading-relaxed text-[#f3e8ff]/75">
-            <span className="font-medium text-white">AuraX Studio</span>
-            {t.descriptionAfterBrand}
-          </p>
+
+          <div className="ax-enter ax-d4 mb-3">
+            <div
+              key={`title-${displayLang}`}
+              className={langItemClass(2)}
+            >
+              <h1 className="bg-gradient-to-r from-white via-[#f3e8ff] to-[#c084fc] bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl">
+                {t.title}
+              </h1>
+            </div>
+          </div>
+
+          <div className="ax-enter ax-d4 mx-auto max-w-md">
+            <p
+              key={`desc-${displayLang}`}
+              className={`text-sm leading-relaxed text-[#f3e8ff]/75 ${langItemClass(3)}`}
+            >
+              <span className="font-medium text-white">AuraX Studio</span>
+              {t.descriptionAfterBrand}
+            </p>
+          </div>
         </div>
 
         {/* Steps Bileşeni */}
-        <div
-          className={`ax-enter ax-d5 mx-auto mb-8 w-full max-w-[420px] rounded-2xl border border-[#c084fc]/25 bg-[#c084fc]/[0.05] p-5 sm:p-6 ${
-            swapCount === 0 ? "ax-steps-animated" : ""
-          }`}
-        >
-          <div className={swapClass}>
+        <div className="ax-enter ax-d5 mx-auto mb-8 w-full max-w-[420px] rounded-2xl border border-[#c084fc]/25 bg-[#c084fc]/[0.05] p-5 sm:p-6">
+          <div className={stepsWrapClass}>
             <Steps
+              key={displayLang}
               orientation="vertical"
               current={2}
               aria-label={t.stepsLabel}

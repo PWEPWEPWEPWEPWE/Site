@@ -74,25 +74,47 @@
   }
 }
 
-@keyframes ax-swap-a {
+/* Dil değişimi animasyonları */
+@keyframes ax-lang-out-kf {
   from {
-    opacity: 0;
-    transform: translate3d(0, 6px, 0);
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate3d(var(--ax-exit-x, -18px), 0, 0) scale(0.985);
   }
 }
 
-@keyframes ax-swap-b {
+@keyframes ax-lang-in-kf {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0);
+    filter: blur(6px);
+    transform: translate3d(var(--ax-enter-x, 18px), 0, 0) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ax-switch-flash-kf {
+  0% {
+    opacity: 0;
+    box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.08);
+  }
+  35% {
+    opacity: 1;
+    box-shadow:
+      inset 0 0 0 1px rgba(192, 132, 252, 0.65),
+      inset 0 0 42px rgba(192, 132, 252, 0.16);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0);
   }
 }
 
@@ -136,6 +158,41 @@
   animation-delay: 0.96s;
 }
 
+.ax-switch-flash {
+  animation: ax-switch-flash-kf 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ax-lang-out {
+  will-change: opacity, transform, filter;
+  animation: ax-lang-out-kf 0.17s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.ax-lang-in {
+  will-change: opacity, transform, filter;
+  animation: ax-lang-in-kf 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ax-lang-out.ax-lang-stagger-1 {
+  animation-delay: 0ms;
+}
+.ax-lang-out.ax-lang-stagger-2 {
+  animation-delay: 15ms;
+}
+.ax-lang-out.ax-lang-stagger-3 {
+  animation-delay: 30ms;
+}
+
+.ax-lang-in.ax-lang-stagger-1 {
+  animation-delay: 0ms;
+}
+.ax-lang-in.ax-lang-stagger-2 {
+  animation-delay: 50ms;
+}
+.ax-lang-in.ax-lang-stagger-3 {
+  animation-delay: 100ms;
+}
+
+/* İlk açılış Steps animasyonu */
 .ax-steps-animated .may-steps__step {
   animation: ax-step-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -175,12 +232,63 @@
   animation-delay: 0.74s;
 }
 
-.ax-swap-a {
-  animation: ax-swap-a 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+/* Dil değişimi Steps çıkış ve giriş dalgası */
+.ax-lang-steps-out .may-steps__step {
+  will-change: opacity, transform, filter;
+  animation: ax-lang-out-kf 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-.ax-swap-b {
-  animation: ax-swap-b 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+.ax-lang-steps-out .may-steps__step:nth-child(1) {
+  animation-delay: 0ms;
+}
+.ax-lang-steps-out .may-steps__step:nth-child(2) {
+  animation-delay: 20ms;
+}
+.ax-lang-steps-out .may-steps__step:nth-child(3) {
+  animation-delay: 40ms;
+}
+.ax-lang-steps-out .may-steps__step:nth-child(4) {
+  animation-delay: 60ms;
+}
+
+.ax-lang-steps-in .may-steps__step {
+  will-change: opacity, transform, filter;
+  animation: ax-lang-in-kf 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ax-lang-steps-in .may-steps__step:nth-child(1) {
+  animation-delay: 40ms;
+}
+.ax-lang-steps-in .may-steps__step:nth-child(2) {
+  animation-delay: 95ms;
+}
+.ax-lang-steps-in .may-steps__step:nth-child(3) {
+  animation-delay: 150ms;
+}
+.ax-lang-steps-in .may-steps__step:nth-child(4) {
+  animation-delay: 205ms;
+}
+
+.ax-lang-steps-in
+  .may-steps[data-orientation="vertical"]
+  .may-steps__step[data-status="complete"]
+  .may-steps__connector::after {
+  transform: scaleY(0);
+  animation: ax-connector-grow 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ax-lang-steps-in
+  .may-steps[data-orientation="vertical"]
+  .may-steps__step[data-status="complete"]:nth-child(1)
+  .may-steps__connector::after {
+  animation-delay: 110ms;
+}
+
+.ax-lang-steps-in
+  .may-steps[data-orientation="vertical"]
+  .may-steps__step[data-status="complete"]:nth-child(2)
+  .may-steps__connector::after {
+  animation-delay: 180ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -189,19 +297,31 @@
   .ax-line-reveal,
   .ax-enter,
   .ax-enter-scale,
+  .ax-switch-flash,
+  .ax-lang-out,
+  .ax-lang-in,
   .ax-steps-animated .may-steps__step,
+  .ax-lang-steps-out .may-steps__step,
+  .ax-lang-steps-in .may-steps__step,
   .ax-steps-animated
     .may-steps[data-orientation="vertical"]
     .may-steps__step[data-status="complete"]
     .may-steps__connector::after,
-  .ax-swap-a,
-  .ax-swap-b {
+  .ax-lang-steps-in
+    .may-steps[data-orientation="vertical"]
+    .may-steps__step[data-status="complete"]
+    .may-steps__connector::after {
     animation: none !important;
     opacity: 1 !important;
+    filter: none !important;
     transform: none !important;
   }
 
   .ax-steps-animated
+    .may-steps[data-orientation="vertical"]
+    .may-steps__step[data-status="complete"]
+    .may-steps__connector::after,
+  .ax-lang-steps-in
     .may-steps[data-orientation="vertical"]
     .may-steps__step[data-status="complete"]
     .may-steps__connector::after {

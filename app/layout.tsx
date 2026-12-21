@@ -28,9 +28,10 @@ export default function RootLayout({
         <StoreProvider>
           <LanguageProvider>
             <CartProvider>
-              <SecurityNotice />
-              {children}
-              <CookieBanner />
+              <SecurityNotice>
+                {children}
+                <CookieBanner />
+              </SecurityNotice>
             </CartProvider>
           </LanguageProvider>
         </StoreProvider>

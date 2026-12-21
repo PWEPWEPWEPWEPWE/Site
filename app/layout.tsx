@@ -1,24 +1,39 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import "@/components/ui/steps.css";
 import "@/components/security-notice.css";
+import { CartProvider } from "@/context/cart-context";
+import { StoreProvider } from "@/context/store-context";
+import { LanguageProvider } from "@/context/language-context";
+import CookieBanner from "@/components/ui/cookie-banner";
 import { SecurityNotice } from "@/components/security-notice";
+
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "AuraX Studio",
-  description: "AuraX Studio",
+  description: "Modern Dijital Deneyim",
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
-    <html lang="tr">
-      <body className="min-h-screen bg-[#06040a] text-white antialiased overflow-x-hidden selection:bg-[#c084fc]/30 selection:text-[#faf5ff]">
-        <SecurityNotice />
-        {children}
+    <html lang="tr" className="dark">
+      <body className={inter.className}>
+        {/* StoreProvider'ı buraya, tüm sistemin en dışına ekledik */}
+        <StoreProvider>
+          <LanguageProvider>
+            <CartProvider>
+              <SecurityNotice />
+              {children}
+              <CookieBanner />
+            </CartProvider>
+          </LanguageProvider>
+        </StoreProvider>
       </body>
     </html>
   );

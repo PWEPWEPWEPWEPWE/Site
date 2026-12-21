@@ -228,7 +228,7 @@ export function SecurityNotice({ children }: { children?: ReactNode }) {
 
     const doneTimer = setTimeout(() => {
       setStage("done");
-    }, 9800);
+    }, 10300);
 
     return () => {
       clearTimeout(step4Timer);
@@ -379,16 +379,14 @@ export function SecurityNotice({ children }: { children?: ReactNode }) {
 
   return (
     <>
-      {showSite ? children : null}
+      <div className={stage === "leaving" ? "ax-site-fade-in" : undefined}>{showSite ? children : null}</div>
       {stage !== "done" ? (
         <div
-          className={`fixed inset-0 z-[9999] overflow-y-auto bg-[#06040a] text-white antialiased selection:bg-[#c084fc]/30 selection:text-[#faf5ff] ${
-            stage === "leaving" ? "ax-overlay-exit" : ""
-          }`}
+          className={`fixed inset-0 z-[9999] text-white antialiased selection:bg-[#c084fc]/30 selection:text-[#faf5ff] ${stage === "leaving" ? "overflow-hidden bg-transparent pointer-events-none" : "overflow-y-auto bg-[#06040a]"}`}
         >
           <main className="relative flex min-h-full w-full items-center justify-center px-5 py-10">
             {/* Arka plan #c084fc ortam ışıkları */}
-            <div className="pointer-events-none fixed inset-0 overflow-hidden">
+            <div className={`pointer-events-none fixed inset-0 overflow-hidden transition-opacity duration-300 ${stage === "leaving" ? "opacity-0" : "opacity-100"}`}>
               <div className="ax-bg-orb absolute left-1/2 top-1/2 h-[560px] w-[560px] rounded-full bg-[#c084fc]/18 blur-[150px]" />
               <div className="absolute left-1/2 top-0 h-[300px] w-[660px] -translate-x-1/2 rounded-full bg-[#c084fc]/12 blur-[130px]" />
               <div
@@ -401,6 +399,14 @@ export function SecurityNotice({ children }: { children?: ReactNode }) {
               />
             </div>
 
+            {stage === "leaving" && (
+              <>
+                <div aria-hidden="true" className="ax-shutter-top" />
+                <div aria-hidden="true" className="ax-shutter-bottom" />
+                <div aria-hidden="true" className="ax-seam-flash" />
+              </>
+            )}
+
             {isLoadingView ? (
               <section
                 key="loading-card"
@@ -408,7 +414,7 @@ export function SecurityNotice({ children }: { children?: ReactNode }) {
                 role="status"
                 aria-live="polite"
                 aria-label={t.loadingAriaLabel}
-                className="ax-loading-enter relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-[#c084fc]/35 bg-[#0b0712]/85 p-6 shadow-[0_0_100px_rgba(192,132,252,0.24)] backdrop-blur-2xl sm:p-8 md:p-10"
+                className={`${stage === "leaving" ? "ax-loading-exit" : "ax-loading-enter"} relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-[#c084fc]/35 bg-[#0b0712]/85 p-6 shadow-[0_0_100px_rgba(192,132,252,0.24)] backdrop-blur-2xl sm:p-8 md:p-10`}
               >
                 {cardPulse > 0 && (
                   <div

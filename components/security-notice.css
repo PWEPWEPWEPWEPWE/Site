@@ -533,3 +533,38 @@
     transform: scaleY(1) !important;
   }
 }
+
+@keyframes ax-overlay-exit {
+  from {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(1.02);
+  }
+}
+
+@keyframes ax-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.ax-overlay-exit {
+  pointer-events: none;
+  animation: ax-overlay-exit 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.ax-progress-fill {
+  width: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, #9333ea 0%, #c084fc 60%, #faf5ff 100%);
+  box-shadow: 0 0 18px rgba(192, 132, 252, 0.85);
+  animation: ax-progress-fill 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

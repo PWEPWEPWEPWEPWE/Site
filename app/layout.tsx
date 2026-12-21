@@ -5,12 +5,8 @@ import "@/components/security-notice.css";
 import { SecurityNotice } from "@/components/security-notice";
 
 export const metadata: Metadata = {
-  title: "AuraX Studio — Güvenlik Açığı Bildirimi",
-  description: "Site güvenlik açığı nedeniyle geçici olarak erişime kapatılmıştır.",
-  robots: {
-    index: false,
-    follow: false,
-  },
+  title: "AuraX Studio",
+  description: "AuraX Studio",
 };
 
 export default function RootLayout({
@@ -18,12 +14,11 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  void children;
-
   return (
     <html lang="tr">
       <body className="min-h-screen bg-[#06040a] text-white antialiased overflow-x-hidden selection:bg-[#c084fc]/30 selection:text-[#faf5ff]">
         <SecurityNotice />
+        {children}
       </body>
     </html>
   );

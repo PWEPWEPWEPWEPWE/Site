@@ -7,7 +7,7 @@ import { Steps } from "@/components/ui/steps";
 type Lang = "tr" | "en";
 type Phase = "idle" | "out" | "in";
 type SwitchDirection = "to-en" | "to-tr";
-type Stage = "error" | "step4" | "exiting" | "loading";
+type Stage = "error" | "step4" | "exiting" | "loading" | "leaving" | "done";
 
 interface StepEntry {
   title: string;
@@ -92,9 +92,7 @@ const CONTENT: Record<Lang, NoticeCopy> = {
     loadingTitle: "Yükleniyor...",
     loadingMessages: [
       "Güvenlik yamaları uygulanıyor...",
-      "Servisler yeniden başlatılıyor...",
-      "Arayüz bileşenleri hazırlanıyor...",
-      "Son kontroller yapılıyor...",
+      "Ana ekrana yönlendiriliyor...",
     ],
     loadingAriaLabel: "Sistem yükleniyor",
     footer: "© 2026 AuraX Studio",
@@ -154,9 +152,7 @@ const CONTENT: Record<Lang, NoticeCopy> = {
     loadingTitle: "Loading...",
     loadingMessages: [
       "Applying security patches...",
-      "Restarting services...",
-      "Preparing interface components...",
-      "Running final checks...",
+      "Entering main screen...",
     ],
     loadingAriaLabel: "System loading",
     footer: "© 2026 AuraX Studio",
@@ -175,6 +171,7 @@ export function SecurityNotice() {
 
   const outTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const originalTitleRef = useRef<string | null>(null);
 
   const clearLangTimers = () => {
     if (outTimerRef.current) {
@@ -188,6 +185,7 @@ export function SecurityNotice() {
   };
 
   useEffect(() => {
+    originalTitleRef.current = document.title;
     try {
       const saved = window.localStorage.getItem("aurax-lang");
       if (saved === "tr" || saved === "en") {
@@ -197,10 +195,15 @@ export function SecurityNotice() {
     } catch {
       // Depolama kısıtlıysa varsayılan dil (tr) kullanılır
     }
-    return () => clearLangTimers();
+    return () => {
+      clearLangTimers();
+      if (originalTitleRef.current !== null) {
+        document.title = originalTitleRef.current;
+      }
+    };
   }, []);
 
-  // Açılış sonrası zaman çizelgesi: hata -> 2.2s sonra tik + 4. adım -> 4.0s sonra çıkış -> 4.45s yüklenme ekranı
+  // Açılış akışı: hata -> 2.2s tik + 4. adım -> 4.0s çıkış -> 4.45s yüklenme -> 6.85s kapanış -> 7.4s ana ekran
   useEffect(() => {
     const step4Timer = setTimeout(() => {
       setStage("step4");
@@ -214,32 +217,62 @@ export function SecurityNotice() {
       setStage("loading");
     }, 4450);
 
+    const leaveTimer = setTimeout(() => {
+      setStage("leaving");
+    }, 6850);
+
+    const doneTimer = setTimeout(() => {
+      setStage("done");
+    }, 7400);
+
     return () => {
       clearTimeout(step4Timer);
       clearTimeout(exitTimer);
       clearTimeout(loadingTimer);
+      clearTimeout(leaveTimer);
+      clearTimeout(doneTimer);
     };
   }, []);
 
-  // Yüklenme ekranında durum mesajlarını döndür
+  // Yüklenme aşamasında ikinci mesaja geç
   useEffect(() => {
     if (stage !== "loading") return;
-    const interval = setInterval(() => {
-      setLoadingMsgIndex((prev) => (prev + 1) % 4);
-    }, 2400);
-    return () => clearInterval(interval);
+    setLoadingMsgIndex(0);
+    const midTimer = setTimeout(() => {
+      setLoadingMsgIndex(1);
+    }, 1150);
+    return () => clearTimeout(midTimer);
   }, [stage]);
+
+  // Overlay açıkken arka plan kaydırmasını kilitle
+  const isLocked = stage !== "done" && stage !== "leaving";
+  useEffect(() => {
+    if (!isLocked) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isLocked]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    if (stage === "done") {
+      if (originalTitleRef.current !== null) {
+        document.title = originalTitleRef.current;
+      }
+      return;
+    }
     const copy = CONTENT[lang];
     document.title =
-      stage === "loading"
+      stage === "loading" || stage === "leaving"
         ? copy.pageTitleLoading
         : stage === "step4" || stage === "exiting"
           ? copy.pageTitleResolved
           : copy.pageTitleError;
   }, [lang, stage]);
+
+  if (stage === "done") return null;
 
   const handleLangChange = (next: Lang) => {
     if (next === lang) return;
@@ -268,6 +301,7 @@ export function SecurityNotice() {
 
   const t = CONTENT[displayLang];
   const isResolved = stage === "step4" || stage === "exiting";
+  const isLoadingView = stage === "loading" || stage === "leaving";
 
   const motionVars = {
     "--ax-exit-x": direction === "to-en" ? "-18px" : "18px",
@@ -340,185 +374,185 @@ export function SecurityNotice() {
   );
 
   return (
-    <main className="relative flex min-h-screen w-full items-center justify-center px-5 py-10">
-      {/* Arka plan #c084fc ortam ışıkları */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="ax-bg-orb absolute left-1/2 top-1/2 h-[560px] w-[560px] rounded-full bg-[#c084fc]/18 blur-[150px]" />
-        <div className="absolute left-1/2 top-0 h-[300px] w-[660px] -translate-x-1/2 rounded-full bg-[#c084fc]/12 blur-[130px]" />
-        <div
-          className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(192,132,252,0.45) 1px, transparent 1px), linear-gradient(90deg, rgba(192,132,252,0.45) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-      </div>
+    <div
+      className={`fixed inset-0 z-[9999] overflow-y-auto bg-[#06040a] text-white antialiased selection:bg-[#c084fc]/30 selection:text-[#faf5ff] ${
+        stage === "leaving" ? "ax-overlay-exit" : ""
+      }`}
+    >
+      <main className="relative flex min-h-full w-full items-center justify-center px-5 py-10">
+        {/* Arka plan #c084fc ortam ışıkları */}
+        <div className="pointer-events-none fixed inset-0 overflow-hidden">
+          <div className="ax-bg-orb absolute left-1/2 top-1/2 h-[560px] w-[560px] rounded-full bg-[#c084fc]/18 blur-[150px]" />
+          <div className="absolute left-1/2 top-0 h-[300px] w-[660px] -translate-x-1/2 rounded-full bg-[#c084fc]/12 blur-[130px]" />
+          <div
+            className="absolute inset-0 opacity-[0.035]"
+            style={{
+              backgroundImage:
+                "linear-gradient(rgba(192,132,252,0.45) 1px, transparent 1px), linear-gradient(90deg, rgba(192,132,252,0.45) 1px, transparent 1px)",
+              backgroundSize: "40px 40px",
+            }}
+          />
+        </div>
 
-      {stage === "loading" ? (
-        <section
-          key="loading-card"
-          style={motionVars}
-          role="status"
-          aria-live="polite"
-          aria-label={t.loadingAriaLabel}
-          className="ax-loading-enter relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-[#c084fc]/35 bg-[#0b0712]/85 p-6 shadow-[0_0_100px_rgba(192,132,252,0.24)] backdrop-blur-2xl sm:p-8 md:p-10"
-        >
-          {cardPulse > 0 && (
-            <div
-              key={cardPulse}
-              aria-hidden="true"
-              className="ax-switch-flash pointer-events-none absolute inset-0 rounded-3xl"
-            />
-          )}
-
-          {/* Üst #c084fc Işık Çizgisi */}
-          <div className="ax-line-reveal pointer-events-none absolute top-0 left-1/2 h-px w-3/4 bg-gradient-to-r from-transparent via-[#c084fc] to-transparent" />
-
-          {langSwitcher}
-
-          {/* Dönen #c084fc Lazer Çerçeveli GIF */}
-          <div className="mb-8 flex justify-center">
-            <div className="relative overflow-hidden rounded-2xl p-[2.5px] shadow-[0_0_48px_rgba(192,132,252,0.38)]">
+        {isLoadingView ? (
+          <section
+            key="loading-card"
+            style={motionVars}
+            role="status"
+            aria-live="polite"
+            aria-label={t.loadingAriaLabel}
+            className="ax-loading-enter relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-[#c084fc]/35 bg-[#0b0712]/85 p-6 shadow-[0_0_100px_rgba(192,132,252,0.24)] backdrop-blur-2xl sm:p-8 md:p-10"
+          >
+            {cardPulse > 0 && (
               <div
+                key={cardPulse}
                 aria-hidden="true"
-                className="ax-orbital-beam pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[220%]"
+                className="ax-switch-flash pointer-events-none absolute inset-0 rounded-3xl"
               />
-              <div className="relative z-10 overflow-hidden rounded-[14px] bg-[#0b0712]">
-                <img
-                  src="/1000011217_2.gif"
-                  alt="AuraX Studio"
-                  className="block h-auto w-44 md:w-52"
+            )}
+
+            <div className="ax-line-reveal pointer-events-none absolute top-0 left-1/2 h-px w-3/4 bg-gradient-to-r from-transparent via-[#c084fc] to-transparent" />
+
+            {langSwitcher}
+
+            {/* Dönen #c084fc Lazer Çerçeveli GIF */}
+            <div className="mb-8 flex justify-center">
+              <div className="relative overflow-hidden rounded-2xl p-[2.5px] shadow-[0_0_48px_rgba(192,132,252,0.38)]">
+                <div
+                  aria-hidden="true"
+                  className="ax-orbital-beam pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[220%]"
+                />
+                <div className="relative z-10 overflow-hidden rounded-[14px] bg-[#0b0712]">
+                  <img
+                    src="/1000011217_2.gif"
+                    alt="AuraX Studio"
+                    className="block h-auto w-44 md:w-52"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="mb-7 text-center">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#c084fc]/40 bg-[#c084fc]/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e9d5ff]">
+                <span className="h-2 w-2 rounded-full bg-[#c084fc] animate-pulse shadow-[0_0_12px_rgba(192,132,252,0.95)]" />
+                <span
+                  key={`load-badge-${displayLang}`}
+                  className={`inline-block ${langItemClass(1)}`}
+                >
+                  {t.loadingBadge}
+                </span>
+              </div>
+
+              <div key={`load-title-${displayLang}`} className={langItemClass(2)}>
+                <h1 className="mb-3 bg-gradient-to-r from-white via-[#f3e8ff] to-[#c084fc] bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl">
+                  {t.loadingTitle}
+                </h1>
+              </div>
+
+              <div className="min-h-[1.5rem]">
+                <p
+                  key={`load-msg-${displayLang}-${loadingMsgIndex}`}
+                  className={`text-sm text-[#f3e8ff]/75 ${
+                    phase === "out" || phase === "in"
+                      ? langItemClass(3)
+                      : "ax-caption-in"
+                  }`}
+                >
+                  {t.loadingMessages[loadingMsgIndex]}
+                </p>
+              </div>
+            </div>
+
+            {/* Dolan #c084fc İlerleme Çubuğu */}
+            <div className="mx-auto mb-8 w-full max-w-xs">
+              <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[#c084fc]/15">
+                <div className="ax-progress-fill h-full rounded-full" />
+              </div>
+            </div>
+
+            <p className="text-center font-mono text-xs tracking-widest text-[#c084fc]/60">
+              {t.footer}
+            </p>
+          </section>
+        ) : (
+          <section
+            key="steps-card"
+            style={motionVars}
+            className={`${
+              stage === "exiting" ? "ax-card-exit" : "ax-card-enter"
+            } relative z-10 w-full max-w-xl overflow-hidden rounded-3xl border border-[#c084fc]/30 bg-[#0b0712]/80 p-6 shadow-[0_0_90px_rgba(192,132,252,0.18)] backdrop-blur-2xl sm:p-8 md:p-10`}
+          >
+            {cardPulse > 0 && (
+              <div
+                key={cardPulse}
+                aria-hidden="true"
+                className="ax-switch-flash pointer-events-none absolute inset-0 rounded-3xl"
+              />
+            )}
+
+            <div className="ax-line-reveal pointer-events-none absolute top-0 left-1/2 h-px w-3/4 bg-gradient-to-r from-transparent via-[#c084fc] to-transparent" />
+
+            <div className="ax-enter ax-d1">{langSwitcher}</div>
+
+            <div className="ax-enter-scale ax-d2 mb-7 flex justify-center">
+              <img
+                src="/1000011217_2.gif"
+                alt="AuraX Studio"
+                className="h-auto w-44 rounded-xl border border-[#c084fc]/35 shadow-[0_0_36px_rgba(192,132,252,0.32)] md:w-52"
+              />
+            </div>
+
+            <div className="mb-8 text-center">
+              <div className="ax-enter ax-d3 mb-4 inline-flex items-center gap-2 rounded-full border border-[#c084fc]/40 bg-[#c084fc]/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e9d5ff]">
+                <span className="h-2 w-2 rounded-full bg-[#c084fc] animate-pulse shadow-[0_0_12px_rgba(192,132,252,0.95)]" />
+                <span
+                  key={`badge-${isResolved ? "resolved" : "error"}-${displayLang}`}
+                  className={`inline-block ${stageTextClass(1)}`}
+                >
+                  {isResolved ? t.resolvedBadge : t.errorBadge}
+                </span>
+              </div>
+
+              <div className="ax-enter ax-d4 mb-3">
+                <div
+                  key={`title-${isResolved ? "resolved" : "error"}-${displayLang}`}
+                  className={stageTextClass(2)}
+                >
+                  <h1 className="bg-gradient-to-r from-white via-[#f3e8ff] to-[#c084fc] bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl">
+                    {isResolved ? t.resolvedTitle : t.errorTitle}
+                  </h1>
+                </div>
+              </div>
+
+              <div className="ax-enter ax-d4 mx-auto max-w-md">
+                <p
+                  key={`desc-${isResolved ? "resolved" : "error"}-${displayLang}`}
+                  className={`text-sm leading-relaxed text-[#f3e8ff]/75 ${stageTextClass(3)}`}
+                >
+                  <span className="font-medium text-white">AuraX Studio</span>
+                  {isResolved ? t.resolvedDescAfterBrand : t.errorDescAfterBrand}
+                </p>
+              </div>
+            </div>
+
+            <div className="ax-enter ax-d5 mx-auto mb-8 w-full max-w-[420px] rounded-2xl border border-[#c084fc]/25 bg-[#c084fc]/[0.05] p-5 sm:p-6">
+              <div className={stepsWrapClass}>
+                <Steps
+                  key={displayLang}
+                  orientation="vertical"
+                  current={isResolved ? 3 : 2}
+                  aria-label={t.stepsLabel}
+                  items={isResolved ? t.resolvedSteps : t.errorSteps}
                 />
               </div>
             </div>
-          </div>
 
-          {/* Yüklenme Rozeti ve Başlık */}
-          <div className="mb-7 text-center">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#c084fc]/40 bg-[#c084fc]/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e9d5ff]">
-              <span className="h-2 w-2 rounded-full bg-[#c084fc] animate-pulse shadow-[0_0_12px_rgba(192,132,252,0.95)]" />
-              <span
-                key={`load-badge-${displayLang}`}
-                className={`inline-block ${langItemClass(1)}`}
-              >
-                {t.loadingBadge}
-              </span>
-            </div>
-
-            <div key={`load-title-${displayLang}`} className={langItemClass(2)}>
-              <h1 className="mb-3 bg-gradient-to-r from-white via-[#f3e8ff] to-[#c084fc] bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl">
-                {t.loadingTitle}
-              </h1>
-            </div>
-
-            <div className="min-h-[1.5rem]">
-              <p
-                key={`load-msg-${displayLang}-${loadingMsgIndex}`}
-                className={`text-sm text-[#f3e8ff]/75 ${
-                  phase === "out" || phase === "in"
-                    ? langItemClass(3)
-                    : "ax-caption-in"
-                }`}
-              >
-                {t.loadingMessages[loadingMsgIndex]}
-              </p>
-            </div>
-          </div>
-
-          {/* Akan #c084fc İlerleme Çubuğu */}
-          <div className="mx-auto mb-8 w-full max-w-xs">
-            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[#c084fc]/15">
-              <div className="ax-progress-beam h-full rounded-full" />
-            </div>
-          </div>
-
-          <p className="text-center font-mono text-xs tracking-widest text-[#c084fc]/60">
-            {t.footer}
-          </p>
-        </section>
-      ) : (
-        <section
-          key="steps-card"
-          style={motionVars}
-          className={`${
-            stage === "exiting" ? "ax-card-exit" : "ax-card-enter"
-          } relative z-10 w-full max-w-xl overflow-hidden rounded-3xl border border-[#c084fc]/30 bg-[#0b0712]/80 p-6 shadow-[0_0_90px_rgba(192,132,252,0.18)] backdrop-blur-2xl sm:p-8 md:p-10`}
-        >
-          {cardPulse > 0 && (
-            <div
-              key={cardPulse}
-              aria-hidden="true"
-              className="ax-switch-flash pointer-events-none absolute inset-0 rounded-3xl"
-            />
-          )}
-
-          {/* Üst #c084fc Işık Çizgisi */}
-          <div className="ax-line-reveal pointer-events-none absolute top-0 left-1/2 h-px w-3/4 bg-gradient-to-r from-transparent via-[#c084fc] to-transparent" />
-
-          <div className="ax-enter ax-d1">{langSwitcher}</div>
-
-          {/* GIF Görseli */}
-          <div className="ax-enter-scale ax-d2 mb-7 flex justify-center">
-            <img
-              src="/1000011217_2.gif"
-              alt="AuraX Studio"
-              className="h-auto w-44 rounded-xl border border-[#c084fc]/35 shadow-[0_0_36px_rgba(192,132,252,0.32)] md:w-52"
-            />
-          </div>
-
-          {/* Üst Başlık ve Rozet */}
-          <div className="mb-8 text-center">
-            <div className="ax-enter ax-d3 mb-4 inline-flex items-center gap-2 rounded-full border border-[#c084fc]/40 bg-[#c084fc]/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e9d5ff]">
-              <span className="h-2 w-2 rounded-full bg-[#c084fc] animate-pulse shadow-[0_0_12px_rgba(192,132,252,0.95)]" />
-              <span
-                key={`badge-${isResolved ? "resolved" : "error"}-${displayLang}`}
-                className={`inline-block ${stageTextClass(1)}`}
-              >
-                {isResolved ? t.resolvedBadge : t.errorBadge}
-              </span>
-            </div>
-
-            <div className="ax-enter ax-d4 mb-3">
-              <div
-                key={`title-${isResolved ? "resolved" : "error"}-${displayLang}`}
-                className={stageTextClass(2)}
-              >
-                <h1 className="bg-gradient-to-r from-white via-[#f3e8ff] to-[#c084fc] bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl">
-                  {isResolved ? t.resolvedTitle : t.errorTitle}
-                </h1>
-              </div>
-            </div>
-
-            <div className="ax-enter ax-d4 mx-auto max-w-md">
-              <p
-                key={`desc-${isResolved ? "resolved" : "error"}-${displayLang}`}
-                className={`text-sm leading-relaxed text-[#f3e8ff]/75 ${stageTextClass(3)}`}
-              >
-                <span className="font-medium text-white">AuraX Studio</span>
-                {isResolved ? t.resolvedDescAfterBrand : t.errorDescAfterBrand}
-              </p>
-            </div>
-          </div>
-
-          {/* Steps Bileşeni */}
-          <div className="ax-enter ax-d5 mx-auto mb-8 w-full max-w-[420px] rounded-2xl border border-[#c084fc]/25 bg-[#c084fc]/[0.05] p-5 sm:p-6">
-            <div className={stepsWrapClass}>
-              <Steps
-                key={displayLang}
-                orientation="vertical"
-                current={isResolved ? 3 : 2}
-                aria-label={t.stepsLabel}
-                items={isResolved ? t.resolvedSteps : t.errorSteps}
-              />
-            </div>
-          </div>
-
-          <p className="ax-enter ax-d6 text-center font-mono text-xs tracking-widest text-[#c084fc]/60">
-            {t.footer}
-          </p>
-        </section>
-      )}
-    </main>
+            <p className="ax-enter ax-d6 text-center font-mono text-xs tracking-widest text-[#c084fc]/60">
+              {t.footer}
+            </p>
+          </section>
+        )}
+      </main>
+    </div>
   );
 }

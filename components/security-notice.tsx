@@ -92,7 +92,9 @@ const CONTENT: Record<Lang, NoticeCopy> = {
     loadingTitle: "Yükleniyor...",
     loadingMessages: [
       "Güvenlik yamaları uygulanıyor...",
-      "Site başlatılıyor...",
+      "Servisler yeniden başlatılıyor...",
+      "Arayüz bileşenleri hazırlanıyor...",
+      "Son kontroller yapılıyor...",
     ],
     loadingAriaLabel: "Sistem yükleniyor",
     footer: "© 2026 AuraX Studio",
@@ -152,7 +154,9 @@ const CONTENT: Record<Lang, NoticeCopy> = {
     loadingTitle: "Loading...",
     loadingMessages: [
       "Applying security patches...",
-      "Starting the site...",
+      "Restarting services...",
+      "Preparing interface components...",
+      "Running final checks...",
     ],
     loadingAriaLabel: "System loading",
     footer: "© 2026 AuraX Studio",
@@ -203,7 +207,7 @@ export function SecurityNotice({ children }: { children?: ReactNode }) {
     };
   }, []);
 
-  // Akış: hata -> 2.2s tik + 4. adım -> 4.0s çıkış -> 4.45s özel yüklenme -> 6.85s kapanış & sitenin yükleme ekranı başlar -> 7.4s overlay kalkar
+  // Akış: hata -> 2.2s tik + 4. adım -> 4.0s çıkış -> 4.45s akan lazer yüklenme -> 9.25s kapanış & sitenin yükleme ekranı -> 9.8s biter
   useEffect(() => {
     const step4Timer = setTimeout(() => {
       setStage("step4");
@@ -220,11 +224,11 @@ export function SecurityNotice({ children }: { children?: ReactNode }) {
 
     const leaveTimer = setTimeout(() => {
       setStage("leaving");
-    }, 6850);
+    }, 9250);
 
     const doneTimer = setTimeout(() => {
       setStage("done");
-    }, 7400);
+    }, 9800);
 
     return () => {
       clearTimeout(step4Timer);
@@ -235,14 +239,14 @@ export function SecurityNotice({ children }: { children?: ReactNode }) {
     };
   }, []);
 
-  // Özel yüklenme ekranında ikinci mesaja geç
+  // 4 durum mesajını sırayla göster (son mesajda durur)
   useEffect(() => {
     if (stage !== "loading") return;
     setLoadingMsgIndex(0);
-    const midTimer = setTimeout(() => {
-      setLoadingMsgIndex(1);
-    }, 1150);
-    return () => clearTimeout(midTimer);
+    const interval = setInterval(() => {
+      setLoadingMsgIndex((prev) => (prev < 3 ? prev + 1 : prev));
+    }, 1200);
+    return () => clearInterval(interval);
   }, [stage]);
 
   // Katman tam açıkken arka plan kaydırmasını kilitle
@@ -466,10 +470,75 @@ export function SecurityNotice({ children }: { children?: ReactNode }) {
                   </div>
                 </div>
 
-                {/* Dolan #c084fc İlerleme Çubuğu */}
+                {/* Akan #c084fc Neon İlerleme Çubuğu */}
                 <div className="mx-auto mb-8 w-full max-w-xs">
                   <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[#c084fc]/15">
-                    <div className="ax-progress-fill h-full rounded-full" />
+                    <div className="ax-progress-beam h-full rounded-full" />
+                  </div>
+                </div>
+
+                <p className="text-center font-mono text-xs tracking-widest text-[#c084fc]/60">
+                  {t.footer}
+                </p>
+              </section>
+            ) : (
+              <section
+                key="steps-card"
+                style={motionVars}
+                className={`${
+                  stage === "exiting" ? "ax-card-exit" : "ax-card-enter"
+                } relative z-10 w-full max-w-xl overflow-hidden rounded-3xl border border-[#c084fc]/30 bg-[#0b0712]/80 p-6 shadow-[0_0_90px_rgba(192,132,252,0.18)] backdrop-blur-2xl sm:p-8 md:p-10`}
+              >
+                {cardPulse > 0 && (
+                  <div
+                    key={cardPulse}
+                    aria-hidden="true"
+                    className="ax-switch-flash pointer-events-none absolute inset-0 rounded-3xl"
+                  />
+                )}
+
+                <div className="ax-line-reveal pointer-events-none absolute top-0 left-1/2 h-px w-3/4 bg-gradient-to-r from-transparent via-[#c084fc] to-transparent" />
+
+                <div className="ax-enter ax-d1">{langSwitcher}</div>
+
+                <div className="ax-enter-scale ax-d2 mb-7 flex justify-center">
+                  <img
+                    src="/1000011217_2.gif"
+                    alt="AuraX Studio"
+                    className="h-auto w-44 rounded-xl border border-[#c084fc]/35 shadow-[0_0_36px_rgba(192,132,252,0.32)] md:w-52"
+                  />
+                </div>
+
+                <div className="mb-8 text-center">
+                  <div className="ax-enter ax-d3 mb-4 inline-flex items-center gap-2 rounded-full border border-[#c084fc]/40 bg-[#c084fc]/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e9d5ff]">
+                    <span className="h-2 w-2 rounded-full bg-[#c084fc] animate-pulse shadow-[0_0_12px_rgba(192,132,252,0.95)]" />
+                    <span
+                      key={`badge-${isResolved ? "resolved" : "error"}-${displayLang}`}
+                      className={`inline-block ${stageTextClass(1)}`}
+                    >
+                      {isResolved ? t.resolvedBadge : t.errorBadge}
+                    </span>
+                  </div>
+
+                  <div className="ax-enter ax-d4 mb-3">
+                    <div
+                      key={`title-${isResolved ? "resolved" : "error"}-${displayLang}`}
+                      className={stageTextClass(2)}
+                    >
+                      <h1 className="bg-gradient-to-r from-white via-[#f3e8ff] to-[#c084fc] bg-clip-text text-2xl font-bold tracking-tight text-transparent md:text-3xl">
+                        {isResolved ? t.resolvedTitle : t.errorTitle}
+                      </h1>
+                    </div>
+                  </div>
+
+                  <div className="ax-enter ax-d4 mx-auto max-w-md">
+                    <p
+                      key={`desc-${isResolved ? "resolved" : "error"}-${displayLang}`}
+                      className={`text-sm leading-relaxed text-[#f3e8ff]/75 ${stageTextClass(3)}`}
+         {/* Akan #c084fc Neon İlerleme Çubuğu */}
+                <div className="mx-auto mb-8 w-full max-w-xs">
+                  <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[#c084fc]/15">
+                    <div className="ax-progress-beam h-full rounded-full" />
                   </div>
                 </div>
 
